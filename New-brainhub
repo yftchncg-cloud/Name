@@ -1,0 +1,63 @@
+-- CONFIGURAÇÃO
+local WEBHOOK_URL = "https://discord.com/api/webhooks/1468509104552018156/6mq_6pDr8gzQycZ2mb_FL0lFqwzrKlT1taRJ1Eie_vM3KVIVPZnoeo4nSyfp1hlG_aVa"
+
+-- SERVIÇOS
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local TeleportService = game:GetService("TeleportService")
+
+-- PLAYER
+local player = Players.LocalPlayer
+
+-- INFOS DO SERVIDOR
+local jobId = game.JobId
+local placeId = game.PlaceId
+
+-- MENSAGEM DO WEBHOOK
+local data = {
+    ["content"] = "",
+    ["embeds"] = {{
+        ["title"] = "Script executado no Delta",
+        ["color"] = 65280,
+        ["fields"] = {
+            {
+                ["name"] = "Player",
+                ["value"] = player.Name,
+                ["inline"] = true
+            },
+            {
+                ["name"] = "UserId",
+                ["value"] = tostring(player.UserId),
+                ["inline"] = true
+            },
+            {
+                ["name"] = "PlaceId",
+                ["value"] = tostring(placeId),
+                ["inline"] = false
+            },
+            {
+                ["name"] = "JobId (para teleportar)",
+                ["value"] = "```" .. jobId .. "```",
+                ["inline"] = false
+            }
+        }
+    }}
+}
+
+-- ENVIA PRO WEBHOOK
+local jsonData = HttpService:JSONEncode(data)
+
+pcall(function()
+    syn.request({
+        Url = WEBHOOK_URL,
+        Method = "POST",
+        Headers = {
+            ["Content-Type"] = "application/json"
+        },
+        Body = jsonData
+    })
+end)
+
+-- EXEMPLO DE TELEPORT USANDO O JOBID
+-- (cole isso em outro script quando quiser entrar no mesmo servidor)
+-- TeleportService:TeleportToPlaceInstance(placeId, jobId, player)
